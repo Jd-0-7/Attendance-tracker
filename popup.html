@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>AttendKeeper</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="shell">
+
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="30" height="30">
+            <rect x="1" y="1" width="38" height="38" rx="8" fill="none" stroke="#C98A2C" stroke-width="2"/>
+            <path d="M11 20.5 L17 26.5 L29 13" fill="none" stroke="#C98A2C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>AttendKeeper</h1>
+          <p>keep the register</p>
+        </div>
+      </div>
+      <button id="addSubjectBtn" class="ghost-btn" title="Add subject">+ Subject</button>
+    </header>
+
+    <nav class="tabbar" role="tablist">
+      <button class="tab-btn active" data-tab="dashboard" role="tab">Register</button>
+      <button class="tab-btn" data-tab="mark" role="tab">Mark</button>
+      <button class="tab-btn" data-tab="charts" role="tab">Charts</button>
+      <button class="tab-btn" data-tab="import" role="tab">Import</button>
+    </nav>
+
+    <main>
+      <!-- DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div id="overallBanner" class="overall-banner" hidden>
+          <div class="overall-ring-mini">
+            <svg viewBox="0 0 40 40" width="40" height="40">
+              <circle cx="20" cy="20" r="16" fill="none" stroke="#EFE8D8" stroke-width="5"/>
+              <circle id="overallRingMiniFill" cx="20" cy="20" r="16" fill="none" stroke="#5C8A63" stroke-width="5" stroke-linecap="round" transform="rotate(-90 20 20)"/>
+            </svg>
+          </div>
+          <div>
+            <p class="overall-banner-pct" id="overallBannerPct">—</p>
+            <p class="overall-banner-label">overall attendance <span id="overallBannerCounts"></span></p>
+          </div>
+        </div>
+        <div id="subjectList" class="subject-list"></div>
+        <div id="emptyState" class="empty-state" hidden>
+          <p class="empty-title">No subjects yet</p>
+          <p class="empty-body">Add your first subject to start keeping the register.</p>
+          <button class="primary-btn" data-action="open-add-subject">+ Add a subject</button>
+        </div>
+      </section>
+
+      <!-- MARK ATTENDANCE -->
+      <section id="tab-mark" class="tab-panel">
+        <form id="markForm" class="stack-form">
+          <label class="field">
+            <span>Subject</span>
+            <select id="markSubject" required></select>
+          </label>
+          <label class="field">
+            <span>Date</span>
+            <input type="date" id="markDate" required />
+          </label>
+          <div class="field">
+            <span>Status</span>
+            <div class="status-toggle">
+              <button type="button" class="status-opt present" data-status="present">Present</button>
+              <button type="button" class="status-opt absent" data-status="absent">Absent</button>
+            </div>
+          </div>
+          <label class="field">
+            <span>Note <em>(optional)</em></span>
+            <input type="text" id="markNote" placeholder="e.g. medical leave" />
+          </label>
+          <button type="submit" class="primary-btn full">Save entry</button>
+          <p id="markFeedback" class="feedback" hidden></p>
+        </form>
+
+        <div class="recent-block">
+          <h2>Recent entries</h2>
+          <div id="recentList" class="record-list"></div>
+        </div>
+      </section>
+
+      <!-- CHARTS -->
+      <section id="tab-charts" class="tab-panel">
+        <div id="chartsEmpty" class="empty-state" hidden>
+          <p class="empty-title">Nothing to chart yet</p>
+          <p class="empty-body">Add a subject and mark or import some attendance first.</p>
+        </div>
+        <div id="chartsContent">
+          <div class="overview-card">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 120 120" width="120" height="120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#EFE8D8" stroke-width="12"/>
+                <circle id="overviewRingFill" cx="60" cy="60" r="50" fill="none" stroke="#5C8A63" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+              </svg>
+              <div class="ring-center">
+                <span id="overviewRingPct">—</span>
+                <small>overall</small>
+              </div>
+            </div>
+            <div class="overview-meta">
+              <p id="overviewCounts">—</p>
+              <p id="overviewSubjectCount" class="overview-sub"></p>
+            </div>
+          </div>
+
+          <h2 class="charts-heading">By subject</h2>
+          <div id="subjectBars" class="bar-list"></div>
+        </div>
+      </section>
+
+      <!-- IMPORT -->
+      <section id="tab-import" class="tab-panel">
+        <div class="import-card">
+          <p class="import-hint">
+            Upload an Excel sheet (.xlsx / .xls / .csv). Two layouts work:
+          </p>
+          <ul class="import-formats">
+            <li><strong>Long format</strong> — columns <code>Subject</code>, <code>Date</code>, <code>Status</code> (P/A).</li>
+            <li><strong>Wide format</strong> — a <code>Date</code> column, then one column per subject with P/A values.</li>
+            <li><strong>Consolidated report</strong> — a college-style sheet with <code>ROLL NO</code> / <code>NAME</code> and hours-attended + Atten % per subject.</li>
+          </ul>
+          <label class="file-drop" id="fileDrop">
+            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden />
+            <span id="fileDropLabel">Choose a file or drop it here</span>
+          </label>
+        </div>
+
+        <div id="importPreview" class="import-preview" hidden>
+          <h2>Preview</h2>
+          <div id="importStudentPicker" hidden class="field">
+            <span>This report has multiple rows — which one is you?</span>
+            <select id="importStudentSelect"></select>
+          </div>
+          <p id="importSummary" class="import-summary"></p>
+          <div id="importTableWrap" class="import-table-wrap"></div>
+          <div class="import-actions">
+            <button id="confirmImportBtn" class="primary-btn">Import these entries</button>
+            <button id="cancelImportBtn" class="ghost-btn">Cancel</button>
+          </div>
+        </div>
+
+        <p id="importResult" class="feedback" hidden></p>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / edit subject modal -->
+  <div id="subjectModal" class="modal-backdrop" hidden>
+    <div class="modal">
+      <h2 id="subjectModalTitle">Add subject</h2>
+      <form id="subjectForm">
+        <label class="field">
+          <span>Subject name</span>
+          <input type="text" id="subjectNameInput" placeholder="e.g. Data Structures" required />
+        </label>
+        <label class="field">
+          <span>Minimum attendance target %</span>
+          <input type="number" id="subjectTargetInput" min="0" max="100" value="75" />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Prior classes attended</span>
+            <input type="number" id="subjectBasePresentInput" min="0" value="0" />
+          </label>
+          <label class="field">
+            <span>Prior classes conducted</span>
+            <input type="number" id="subjectBaseTotalInput" min="0" value="0" />
+          </label>
+        </div>
+        <p class="field-hint">Optional starting balance — e.g. hours already conducted before you started using this tracker. Daily entries you mark are added on top.</p>
+        <div class="modal-actions">
+          <button type="submit" class="primary-btn">Save</button>
+          <button type="button" id="subjectModalCancel" class="ghost-btn">Cancel</button>
+          <button type="button" id="subjectModalDelete" class="danger-btn" hidden>Delete subject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit record modal -->
+  <div id="recordModal" class="modal-backdrop" hidden>
+    <div class="modal">
+      <h2>Edit entry</h2>
+      <form id="recordForm">
+        <label class="field">
+          <span>Date</span>
+          <input type="date" id="recordDateInput" required />
+        </label>
+        <div class="field">
+          <span>Status</span>
+          <div class="status-toggle" id="recordStatusToggle">
+            <button type="button" class="status-opt present" data-status="present">Present</button>
+            <button type="button" class="status-opt absent" data-status="absent">Absent</button>
+          </div>
+        </div>
+        <label class="field">
+          <span>Note</span>
+          <input type="text" id="recordNoteInput" />
+        </label>
+        <div class="modal-actions">
+          <button type="submit" class="primary-btn">Save</button>
+          <button type="button" id="recordModalCancel" class="ghost-btn">Cancel</button>
+          <button type="button" id="recordModalDelete" class="danger-btn">Delete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="lib/xlsx.full.min.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
